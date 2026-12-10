@@ -11,7 +11,17 @@ public record PostalAddress(
         String locality,
         String administrativeArea,
         String postalCode,
-        String countryCode) implements ValueObject {
+        String countryCode,
+        AddressPurpose purpose,
+        String label,
+        boolean primary) implements ValueObject {
+
+    /** M5 source-compatible constructor. */
+    public PostalAddress(List<String> addressLines, String locality, String administrativeArea,
+                         String postalCode, String countryCode) {
+        this(addressLines, locality, administrativeArea, postalCode, countryCode,
+                AddressPurpose.OTHER, null, false);
+    }
 
     public PostalAddress {
         Objects.requireNonNull(addressLines, "addressLines must not be null");
@@ -29,6 +39,9 @@ public record PostalAddress(
         if (!countryCode.matches("[A-Z]{2}")) {
             throw new IllegalArgumentException("countryCode must be ISO 3166-1 alpha-2");
         }
+        Objects.requireNonNull(purpose, "purpose must not be null");
+        label = optionalText(label);
+        if (label != null && label.length() > 80) throw new IllegalArgumentException("label exceeds 80 characters");
     }
 
     private static String optionalText(String value) {
