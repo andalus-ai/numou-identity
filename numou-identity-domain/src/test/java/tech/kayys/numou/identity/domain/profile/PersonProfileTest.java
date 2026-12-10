@@ -53,7 +53,7 @@ class PersonProfileTest {
         profile.addContactPoint(ContactPoint.email("person@example.com"));
         profile.recordContactVerification(ContactPointType.EMAIL, "PERSON@example.com",
                 ContactPointVerificationStatus.VERIFIED, java.time.Instant.parse("2026-12-10T00:00:00Z"));
-        assertEquals(ContactPointVerificationStatus.VERIFIED, profile.contactPoints().getFirst().verificationStatus());
+        assertEquals(ContactPointVerificationStatus.VERIFIED, profile.contactPoints().get(0).verificationStatus());
         assertThrows(IllegalArgumentException.class, () -> profile.recordContactVerification(
                 ContactPointType.EMAIL, "other@example.com", ContactPointVerificationStatus.VERIFIED,
                 java.time.Instant.parse("2026-12-10T00:00:00Z")));
