@@ -55,6 +55,6 @@ class PersonProfileTest {
                 ContactPointVerificationStatus.VERIFIED);
         assertEquals(ContactPointVerificationStatus.VERIFIED, profile.contactPoints().get(0).verificationStatus());
         assertThrows(IllegalArgumentException.class, () -> profile.recordContactVerification(
-                ContactPointType.EMAIL, "other@example.com", ContactPointVerificationStatus.VERIFIED)));
+                ContactPointType.EMAIL, "other@example.com", ContactPointVerificationStatus.VERIFIED));
     }
 }
