@@ -32,7 +32,7 @@ The current implementation snapshot still contains mixed Security and Core Tenan
 
 The reactor inherits the neutral `tech.kayys.numou:numou-parent` and imports the shared `tech.kayys.numou:numou-bom`. Both are resolved from the Core GitHub Packages repository.
 
-Configure Maven credentials and an active repository profile as described in the [Numou Security build guide](https://github.com/andalus-ai/numou-security# Maven) (use the Maven settings example in that repository; never commit credentials).
+Configure Maven credentials and an active repository profile as described in the [Numou Security build guide](https://github.com/andalus-ai/numou-security) (use the Maven settings example in that repository; never commit credentials).
 
 The intended verification command is:
 
