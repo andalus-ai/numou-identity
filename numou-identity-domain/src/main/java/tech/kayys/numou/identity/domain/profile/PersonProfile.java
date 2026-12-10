@@ -1,6 +1,5 @@
 package tech.kayys.numou.identity.domain.profile;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -71,10 +70,9 @@ public final class PersonProfile extends AbstractAggregateRoot<SubjectId> {
 
     /** Replace verification state only after an authoritative Security result. */
     public void recordContactVerification(ContactPointType type, String value,
-                                          ContactPointVerificationStatus status, Instant occurredAt) {
+                                          ContactPointVerificationStatus status) {
         Objects.requireNonNull(type, "type must not be null");
         Objects.requireNonNull(status, "status must not be null");
-        Objects.requireNonNull(occurredAt, "occurredAt must not be null");
         String normalized = new ContactPoint(type, value, status, false).value();
         for (int i = 0; i < contactPoints.size(); i++) {
             ContactPoint current = contactPoints.get(i);
