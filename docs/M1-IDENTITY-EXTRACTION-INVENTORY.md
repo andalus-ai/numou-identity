@@ -1,6 +1,6 @@
 # M1 Identity extraction inventory and boundary gate
 
-**Status:** inventory complete; source transfer intentionally not started  
+**Status:** initial inventory complete; an implementation snapshot is now present; source-to-target reconciliation and ownership acceptance remain pending  
 **Source:** `andalus-ai/numu/identity/` on `main`  
 **Source tree inventory:** 306 tracked files  
 **Source reactor:** 3 active modules plus a legacy BOM POM  
@@ -130,5 +130,4 @@ this inventory milestone.
 
 ## 7. Verification statement
 
-This PR changes destination documentation only. It does not transfer source code, change the source
-monorepo, publish Maven artifacts, alter database schemas, or claim a successful Identity build.
+This inventory predates the implementation snapshot now present in the destination repository. The snapshot has not yet been reconciled path-by-path against the source manifest, and its presence does not prove that every transferred file is Identity-owned or complete. This document does not claim a clean independent Maven build, package publication, consumer migration, or production acceptance.
