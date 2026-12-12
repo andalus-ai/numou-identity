@@ -22,7 +22,12 @@
 - Avoid logging contact values, addresses, external identifiers, or other personal data. Tests and fixtures must use synthetic data.
 - Changes to personal data should have explicit lifecycle/provenance and retention considerations. Do not invent consent or legal-basis claims.
 
-## Profile extensions\n- Support multiple contacts and addresses; purpose/label/primary metadata is descriptive profile data, not authorization.\n- Custom attributes must be typed, versioned, capability-namespaced, and bounded. Do not add arbitrary JSON blobs or use Identity as a generic business-data store.\n- The capability that owns an attribute namespace defines its schema, validation, access policy, migration, indexing, and retention.\n- Never place credentials, tokens, verification challenges, secrets, or high-risk data in profile attributes.\n\n## Domain implementation
+## Profile extensions\n- Support multiple contacts and addresses; purpose/label/primary metadata is descriptive profile data, not authorization.\n- Custom attributes must be typed, versioned, capability-namespaced, and bounded. Do not add arbitrary JSON blobs or use Identity as a generic business-data store.\n- The capability that owns an attribute namespace defines its schema, validation, access policy, migration, indexing, and retention.\n- Never place credentials, tokens, verification challenges, secrets, or high-risk data in profile attributes.\n\n## Shared profile implementation
+- PersonProfile and OrganizationProfile must delegate common contact, address, external-link, and attribute invariants to the package-private ProfileDetails component.
+- Keep subject-specific identity and lifecycle in the owning aggregate; ProfileDetails is an aggregate-owned component, not a standalone aggregate or persistence repository.
+- Add shared invariant tests whenever profile behavior changes; avoid duplicating invariant implementations in the two aggregate roots.
+
+## Domain implementation
 - Validate invariants at value-object/aggregate boundaries; do not perform cross-aggregate uniqueness checks inside a single aggregate.
 - Repository/application services enforce cross-subject uniqueness transactionally, with database constraints and race-safe handling where required.
 - Use injected/explicit `Instant` values for domain transitions; avoid system-clock reads in domain code.
