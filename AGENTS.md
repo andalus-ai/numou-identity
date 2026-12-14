@@ -35,6 +35,12 @@
 - Prefer immutable value objects and defensive copies of collections.
 - Do not add persistence migrations until the existing schema and source-to-target migration inventory have been reconciled.
 
+## Quarkus runtime baseline
+- Quarkus is confined to `numou-identity-adapter`; the current platform baseline is Quarkus 4.0.2 and Java 21.
+- Use the Quarkus 4 REST extensions (`quarkus-rest`, `quarkus-rest-jackson`); do not reintroduce the `quarkus-resteasy-reactive*` artifact coordinates.
+- Let the Quarkus BOM manage extension versions. Review Jackson 3, Vert.x 5, Hibernate Reactive/Panache and REST migration impacts before adding direct integrations.
+- Domain and application modules must remain framework-free.
+
 ## Tests and verification
 - Add unit tests for normalization, invalid input, duplicate handling, lifecycle transitions, event behavior, and reconstitution.
 - Add ArchUnit coverage for domain dependency boundaries when architecture changes.
