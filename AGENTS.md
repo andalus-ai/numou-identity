@@ -27,6 +27,13 @@
 - Keep subject-specific identity and lifecycle in the owning aggregate; ProfileDetails is an aggregate-owned component, not a standalone aggregate or persistence repository.
 - Add shared invariant tests whenever profile behavior changes; avoid duplicating invariant implementations in the two aggregate roots.
 
+## Persistence ownership and migration gate
+- Treat the existing V1 migration as legacy schema, not as proof that every table belongs to Identity. The `identity_users` table/repository is a legacy account model; never equate its ID with canonical `Person.SubjectId`.
+- Core/Tenancy owns tenant lifecycle and membership. Security owns credentials, principals, roles, permissions, authorization policies, service accounts and security audit. Identity owns canonical Person/Organization subjects and their profile data. Event/outbox ownership follows the producing capability and shared platform contracts.
+- Do not add profile persistence until subject-to-principal linkage, profile visibility (global canonical subject vs tenant-specific data), contact uniqueness, attribute namespace governance, transaction model, retention and migration source are explicitly decided and documented.
+- Profile repository ports are internal application ports. All inbound access must pass through ProfileApplicationService authorization; do not expose an unauthenticated alternate repository path. API adapters must map validated DTOs to explicit commands rather than trust serialized domain aggregates.
+- The adapter currently includes both reactive PostgreSQL/Hibernate Reactive and JDBC PostgreSQL/Flyway. Do not mix transaction models for a single profile aggregate write; document the selected model and verify it with PostgreSQL integration tests.
+
 ## Domain implementation
 - Validate invariants at value-object/aggregate boundaries; do not perform cross-aggregate uniqueness checks inside a single aggregate.
 - Repository/application services enforce cross-subject uniqueness transactionally, with database constraints and race-safe handling where required.
