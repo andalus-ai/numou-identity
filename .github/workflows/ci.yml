@@ -47,6 +47,8 @@ jobs:
           tree = ET.parse(settings_path)
           root = tree.getroot()
           namespace = root.tag.split("}")[0][1:] if root.tag.startswith("{") else ""
+          if namespace:
+              ET.register_namespace("", namespace)
           qualified = lambda name: f"{{{namespace}}}{name}" if namespace else name
           servers = root.find(qualified("servers"))
           if servers is None:
