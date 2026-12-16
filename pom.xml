@@ -20,6 +20,7 @@
     </properties>
     <repositories>
         <repository><id>github</id><url>https://maven.pkg.github.com/andalus-ai/numu</url></repository>
+        <repository><id>github-security</id><url>https://maven.pkg.github.com/andalus-ai/numou-security</url></repository>
     </repositories>
     <dependencyManagement><dependencies>
         <dependency>
