@@ -90,3 +90,13 @@
 - The required repository CI workflow is `.github/workflows/ci.yml`; it must build the complete Maven reactor on Java 21 with `mvn -B -ntp verify`.
 - CI may use the workflow-provided `GITHUB_TOKEN` for read-only GitHub Packages access; never commit credentials or weaken tests to bypass package/build failures.
 - A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure. The CI job preserves Surefire/Failsafe reports even when verification fails; inspect those reports rather than treating a workflow trigger as a pass.
+
+
+## M14 Security integration audit
+- Security's current `Principal`/`PrincipalId` and `AuthenticationResult` do not carry Identity's canonical `SubjectReference`; do not treat a deterministic principal UUID derived from OIDC `sub` as a canonical Person/Organization `SubjectId`.
+- The current Security SPI has no principal-to-subject binding or resolution contract. `CredentialSubjectId` is a credential-store key and must not be assumed equal to `PrincipalId` or to a typed subject reference.
+- Security's social-graph `IdentitySubjectRef` is an issuer/subject external federation reference, not Identity's canonical `SubjectReference` and not a principal binding.
+- Security's current `AGENTS.md` ownership statement conflicts with M13 and its own principal implementation; correct it in the Security repository before implementing cross-capability binding.
+- Keep binding ownership in Security and the canonical Person/Organization subject contract in Identity. Define a versioned, typed, dependency-cycle-free contract before adding persistence or API behavior.
+- Do not infer identity or membership from matching UUIDs, JWT subject strings, email, username, or contact values. Core/Tenancy remains authoritative for tenant lifecycle and membership.
+- See `docs/M14-SECURITY-PRINCIPAL-SPI-AUDIT.md` for inspected contracts, findings, and implementation gates.
