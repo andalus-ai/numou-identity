@@ -58,4 +58,4 @@
 ## Continuous integration verification gate
 - The required repository CI workflow is `.github/workflows/ci.yml`; it must build the complete Maven reactor on Java 21 with `mvn -B -ntp verify`.
 - CI may use the workflow-provided `GITHUB_TOKEN` for read-only GitHub Packages access; never commit credentials or weaken tests to bypass package/build failures.
-- A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure.
+- A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure. The CI job preserves Surefire/Failsafe reports even when verification fails; inspect those reports rather than treating a workflow trigger as a pass.
