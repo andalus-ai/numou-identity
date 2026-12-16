@@ -53,3 +53,9 @@
 - Update docs when changing capability ownership, public contracts, or migration requirements.
 - Keep one coherent milestone per pull request. Prefer additive changes and small, reviewable commits.
 - Do not commit secrets, local configuration, generated build output, or personal data.
+
+
+## Continuous integration verification gate
+- The required repository CI workflow is `.github/workflows/ci.yml`; it must build the complete Maven reactor on Java 21 with `mvn -B -ntp verify`.
+- CI may use the workflow-provided `GITHUB_TOKEN` for read-only GitHub Packages access; never commit credentials or weaken tests to bypass package/build failures.
+- A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure.
