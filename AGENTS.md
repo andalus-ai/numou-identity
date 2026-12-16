@@ -9,7 +9,7 @@
 
 ## Architecture rules
 - Keep `numou-identity-domain` framework-free and persistence-free. Domain code must not depend on Quarkus, Spring, JPA/Hibernate, HTTP, messaging clients, Security internals, or Tenancy internals.
-- Application code orchestrates use cases through ports. Adapters implement ports; do not leak adapter or persistence types into domain/public contracts.
+- Application code orchestrates use cases through ports. Adapters implement ports; do not leak adapter or persistence types into domain/public contracts. PersonProfile and OrganizationProfile access must go through their aggregate-specific repository ports and ProfileApplicationService; every operation requires an explicit tenant context and Security authorization check. Repository updates must atomically compare the expected revision.
 - Identity application may depend on published, stable Security SPI contracts for credential use cases; it must not depend on Security adapter implementations.
 - Depend on shared Numou Foundation abstractions rather than introducing duplicate IDs, Money, clocks, event envelopes, or common primitives.
 - Preserve the separate `Person`, `Organization`, and legacy `User` models until an explicit, tested migration maps them. Do not silently equate a User with a Person.
@@ -60,7 +60,7 @@
 
 ## Quarkus runtime baseline
 - Quarkus is confined to `numou-identity-adapter`; the current platform baseline is Quarkus 4.0.2 and Java 21.
-- Use Quarkus 4 REST extensions (`quarkus-rest`, `quarkus-rest-jackson`); do not reintroduce `quarkus-resteasy-reactive*` coordinates.
+- Use the Quarkus 4 REST extensions (`quarkus-rest`, `quarkus-rest-jackson`); do not reintroduce the `quarkus-resteasy-reactive*` artifact coordinates.
 - Let the Quarkus BOM manage extension versions. Review Jackson 3, Vert.x 5, Hibernate Reactive/Panache and REST migration impacts before adding direct integrations.
 - Domain and application modules must remain framework-free.
 
@@ -73,12 +73,11 @@
 
 ## Repository workflow
 - Read the relevant module POM, existing domain types, tests, and docs before editing.
-- Update docs when changing capability ownership, public contracts, or migration requirements.
+- Update docs when changing capability boundaries, public contracts, or migration requirements.
 - Keep one coherent milestone per pull request. Prefer additive changes and small, reviewable commits.
 - Do not commit secrets, local configuration, generated build output, or personal data.
 
 ## Continuous integration verification gate
 - The required repository CI workflow is `.github/workflows/ci.yml`; it must build the complete Maven reactor on Java 21 with `mvn -B -ntp verify`.
 - CI may use the workflow-provided `GITHUB_TOKEN` for read-only GitHub Packages access; never commit credentials or weaken tests to bypass package/build failures.
-- A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure.
-- The CI job preserves Surefire/Failsafe reports even when verification fails; inspect those reports rather than treating a workflow trigger as a pass.
+- A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure. The CI job preserves Surefire/Failsafe reports even when verification fails; inspect those reports rather than treating a workflow trigger as a pass.
