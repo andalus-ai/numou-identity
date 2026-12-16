@@ -9,7 +9,7 @@
 
 ## Architecture rules
 - Keep `numou-identity-domain` framework-free and persistence-free. Domain code must not depend on Quarkus, Spring, JPA/Hibernate, HTTP, messaging clients, Security internals, or Tenancy internals.
-- Application code orchestrates use cases through ports. Adapters implement ports; do not leak adapter or persistence types into domain/public contracts.
+- Application code orchestrates use cases through ports. Adapters implement ports; do not leak adapter or persistence types into domain/public contracts. PersonProfile and OrganizationProfile access must go through their aggregate-specific repository ports and ProfileApplicationService; every operation requires an explicit tenant context and Security authorization check. Repository updates must atomically compare the expected revision.
 - Depend on shared Numou Foundation abstractions rather than introducing duplicate IDs, Money, clocks, event envelopes, or common primitives.
 - Preserve the separate `Person`, `Organization`, and legacy `User` models until an explicit, tested migration maps them. Do not silently equate a User with a Person.
 - Keep contracts additive and versionable. Avoid breaking public constructors, serialized enum codes, event names, or identifiers without a migration plan.
