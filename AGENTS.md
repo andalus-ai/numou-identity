@@ -9,20 +9,27 @@
 
 ## Architecture rules
 - Keep `numou-identity-domain` framework-free and persistence-free. Domain code must not depend on Quarkus, Spring, JPA/Hibernate, HTTP, messaging clients, Security internals, or Tenancy internals.
-- Application code orchestrates use cases through ports. Adapters implement ports; do not leak adapter or persistence types into domain/public contracts. PersonProfile and OrganizationProfile access must go through their aggregate-specific repository ports and ProfileApplicationService; every operation requires an explicit tenant context and Security authorization check. Repository updates must atomically compare the expected revision.
+- Application code orchestrates use cases through ports. Adapters implement ports; do not leak adapter or persistence types into domain/public contracts.
+- Identity application may depend on published, stable Security SPI contracts for credential use cases; it must not depend on Security adapter implementations.
 - Depend on shared Numou Foundation abstractions rather than introducing duplicate IDs, Money, clocks, event envelopes, or common primitives.
 - Preserve the separate `Person`, `Organization`, and legacy `User` models until an explicit, tested migration maps them. Do not silently equate a User with a Person.
 - Keep contracts additive and versionable. Avoid breaking public constructors, serialized enum codes, event names, or identifiers without a migration plan.
 
 ## Identity data and privacy
-- Store the minimum canonical identity data required by a use case. Do not put passwords, hashes, access/refresh tokens, OAuth secrets, verification codes, or challenge material in Identity profile objects.
+- Store the minimum canonical identity data required by a use case. Never put passwords, hashes, access/refresh tokens, OAuth secrets, verification codes, or challenge material in Identity profile objects or user aggregates.
 - Email/phone normalization is not deliverability, ownership, or verification. Only a trusted Security verification workflow may establish verification; domain state must not self-assert proof.
 - External identity links contain provider keys and opaque external subject identifiers only. Never persist provider credentials or tokens here.
 - Do not assume every country requires a postal code or has the same address structure. Keep country-specific validation in jurisdiction-aware adapters.
 - Avoid logging contact values, addresses, external identifiers, or other personal data. Tests and fixtures must use synthetic data.
 - Changes to personal data should have explicit lifecycle/provenance and retention considerations. Do not invent consent or legal-basis claims.
 
-## Profile extensions\n- Support multiple contacts and addresses; purpose/label/primary metadata is descriptive profile data, not authorization.\n- Custom attributes must be typed, versioned, capability-namespaced, and bounded. Do not add arbitrary JSON blobs or use Identity as a generic business-data store.\n- The capability that owns an attribute namespace defines its schema, validation, access policy, migration, indexing, and retention.\n- Never place credentials, tokens, verification challenges, secrets, or high-risk data in profile attributes.\n\n## Shared profile implementation
+## Profile extensions
+- Support multiple contacts and addresses; purpose/label/primary metadata is descriptive profile data, not authorization.
+- Custom attributes must be typed, versioned, capability-namespaced, and bounded. Do not add arbitrary JSON blobs or use Identity as a generic business-data store.
+- The capability that owns an attribute namespace defines its schema, validation, access policy, migration, indexing, and retention.
+- Never place credentials, tokens, verification challenges, secrets, or high-risk data in profile attributes.
+
+## Shared profile implementation
 - PersonProfile and OrganizationProfile must delegate common contact, address, external-link, and attribute invariants to the package-private ProfileDetails component.
 - Keep subject-specific identity and lifecycle in the owning aggregate; ProfileDetails is an aggregate-owned component, not a standalone aggregate or persistence repository.
 - Add shared invariant tests whenever profile behavior changes; avoid duplicating invariant implementations in the two aggregate roots.
@@ -42,16 +49,25 @@
 - Prefer immutable value objects and defensive copies of collections.
 - Do not add persistence migrations until the existing schema and source-to-target migration inventory have been reconciled.
 
+## Credential integration
+- Security is the only owner of password hashing, verification algorithms and credential persistence. Do not reintroduce Identity-owned PasswordHash, PasswordHasher, BCrypt, or password columns.
+- Identity may orchestrate `PasswordCredentialPort` and `PasswordCredentialStorePort` through the published Security SPI only.
+- Preserve the canonical Identity UUID as `CredentialSubjectId`; do not create a second user/subject identity in Security.
+- Hashing is CPU-bound. Run Security password KDF calls on a bounded worker execution path, never a reactive event loop. Clear temporary mutable password arrays in a finally block.
+- User and credential creation must share the same reactive UnitOfWork/session transaction. Do not publish a registration event or commit one row if the other write fails.
+- Run Security's credential schema migration V202 before Identity V203. V203 must validate every copied hash before dropping the legacy Identity column. Never force password resets or silently overwrite an existing Security credential.
+- Identity currently has no local password-login use case. Do not invent one as part of registration cutover; any future login flow must call Security verification and version-fenced rehash contracts.
+
 ## Quarkus runtime baseline
 - Quarkus is confined to `numou-identity-adapter`; the current platform baseline is Quarkus 4.0.2 and Java 21.
-- Use the Quarkus 4 REST extensions (`quarkus-rest`, `quarkus-rest-jackson`); do not reintroduce the `quarkus-resteasy-reactive*` artifact coordinates.
+- Use Quarkus 4 REST extensions (`quarkus-rest`, `quarkus-rest-jackson`); do not reintroduce `quarkus-resteasy-reactive*` coordinates.
 - Let the Quarkus BOM manage extension versions. Review Jackson 3, Vert.x 5, Hibernate Reactive/Panache and REST migration impacts before adding direct integrations.
 - Domain and application modules must remain framework-free.
 
 ## Tests and verification
 - Add unit tests for normalization, invalid input, duplicate handling, lifecycle transitions, event behavior, and reconstitution.
 - Add ArchUnit coverage for domain dependency boundaries when architecture changes.
-- Run the narrowest relevant tests, then `mvn -B -ntp verify` when repository credentials and shared parent/BOM/Foundation artifacts are available.
+- Run the narrowest relevant tests, then `mvn -B -ntp verify` when repository credentials and shared parent/BOM/Foundation/Security artifacts are available.
 - Report exactly which commands ran and their outcomes. Never claim tests, builds, CI, package publication, or migration validation passed unless observed.
 - Do not weaken or skip existing tests merely to make a build green.
 
@@ -61,8 +77,8 @@
 - Keep one coherent milestone per pull request. Prefer additive changes and small, reviewable commits.
 - Do not commit secrets, local configuration, generated build output, or personal data.
 
-
 ## Continuous integration verification gate
 - The required repository CI workflow is `.github/workflows/ci.yml`; it must build the complete Maven reactor on Java 21 with `mvn -B -ntp verify`.
 - CI may use the workflow-provided `GITHUB_TOKEN` for read-only GitHub Packages access; never commit credentials or weaken tests to bypass package/build failures.
-- A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure. The CI job preserves Surefire/Failsafe reports even when verification fails; inspect those reports rather than treating a workflow trigger as a pass.
+- A green Maven reactor does not replace PostgreSQL/Flyway, Kafka/outbox, OIDC, or deployment integration verification. Document these separately and add them only with reproducible test infrastructure.
+- The CI job preserves Surefire/Failsafe reports even when verification fails; inspect those reports rather than treating a workflow trigger as a pass.
