@@ -2,7 +2,7 @@
 
 Identity is the canonical identity capability for the Numou platform.
 
-**Implementation status:** the initial three-module implementation is being aligned with the Security and Core capability boundaries. M2.4 moves password credential ownership to Numou Security; independent release acceptance still requires a clean Maven build, PostgreSQL/Flyway migration verification and consumer contract checks.
+**Implementation status:** the initial three-module implementation is being aligned with the Security and Core capability boundaries. M2.4 moves password credential ownership to Numou Security; independent release acceptance still requires source-to-target reconciliation, a clean Maven build, PostgreSQL/Flyway migration verification and consumer contract checks.
 
 ## Capability ownership
 
@@ -15,6 +15,8 @@ Identity does **not** own:
 
 A user/principal identifier is not proof of authentication, tenant membership, or authorization. Membership is not an implicit role grant. Cross-capability calls use published SPI contracts; consumers must not depend on Identity persistence entities or tables.
 
+See [the M1 extraction inventory](docs/M1-IDENTITY-EXTRACTION-INVENTORY.md) and the [ownership and build alignment milestone](docs/M2-IDENTITY-BOUNDARY-AND-BUILD-ALIGNMENT.md) for the broader extraction context.
+
 ## Current modules
 
 | Module | Responsibility |
@@ -22,6 +24,8 @@ A user/principal identifier is not proof of authentication, tenant membership, o
 | `numou-identity-domain` | Canonical identity subject and lifecycle invariants; no credentials |
 | `numou-identity-application` | Identity use cases and application ports; orchestrates Security credential SPI |
 | `numou-identity-adapter` | Runtime, Identity persistence, messaging and Security integration |
+
+The implementation still contains mixed Security and Core Tenancy legacy areas beyond this password cutover. Their presence is a migration finding, not a declaration that those concerns are Identity-owned. Do not expand those areas or add dependencies on their internal implementations.
 
 ## Credential ownership and migration
 
@@ -35,19 +39,22 @@ See [M2.4 Security credential cutover](docs/M2.4-SECURITY-CREDENTIAL-CUTOVER.md)
 
 ## Build and packaging
 
-The reactor inherits `tech.kayys.numou:numou-parent` and imports `tech.kayys.numou:numou-bom` from the Core GitHub Packages repository. Security SPI and adapter artifacts must be published at the same compatible version before the consumer build can resolve them.
+The reactor inherits the neutral `tech.kayys.numou:numou-parent` and imports the shared `tech.kayys.numou:numou-bom`. Both are resolved from the Core GitHub Packages repository.
 
-Configure Maven credentials using the Security build guide; never commit credentials. Intended verification:
+Configure Maven credentials and an active repository profile as described in the [Numou Security build guide](https://github.com/andalus-ai/numou-security); never commit credentials. Security SPI, hashing and PostgreSQL credential adapter artifacts must be published at a compatible version before the consumer build can resolve them.
+
+The intended verification command is:
 
 ```bash
 mvn -B -ntp verify
 ```
 
-Do not treat a configured command or successful source compilation as evidence that GitHub Packages, PostgreSQL/Flyway, Kafka/outbox, OIDC or deployment integration has been verified. Report each observed gate separately.
+A successful local or clean-room build has not yet been verified for this repository. Do not treat a configured command or source compilation as evidence that the parent, BOM, Foundation/Security artifacts, PostgreSQL/Flyway, Kafka/outbox, OIDC or deployment integration has been verified.
 
 ## Migration acceptance
 
-1. Reconcile transferred source paths and stable subject identifiers.
+Before release:
+1. Reconcile transferred source paths and preserve stable subject identifiers.
 2. Keep authentication/credential ownership in Security and tenancy in Core/Tenancy.
 3. Verify V202/V203 ordering, backfill equality, transactional registration and failure rollback.
 4. Run domain/application tests and a PostgreSQL migration integration test.
