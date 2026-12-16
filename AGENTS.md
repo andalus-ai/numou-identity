@@ -34,6 +34,15 @@
 - Keep subject-specific identity and lifecycle in the owning aggregate; ProfileDetails is an aggregate-owned component, not a standalone aggregate or persistence repository.
 - Add shared invariant tests whenever profile behavior changes; avoid duplicating invariant implementations in the two aggregate roots.
 
+## Canonical subjects and Security principals
+- Identity owns canonical Person/Organization subjects and the typed `SubjectReference` contract. Security owns principals, authenticators, sessions, authentication lifecycle, and the principal-to-subject binding.
+- Never equate legacy `UserId`/ `identity_users.id` with canonical `SubjectId` by UUID, email, phone, or name. The legacy User model remains a compatibility/migration source until all consumers are explicitly migrated.
+- A Person/Organization may exist without a Security principal. A principal may be unlinked or machine/service-oriented. Binding/rebinding requires an explicit Security-owned workflow, evidence/provenance, audit and lifecycle policy.
+- Other capabilities reference canonical subjects and own their own customer/worker/supplier/merchant/driver/representative relationships. Do not add those roles to Identity aggregates.
+- Do not create a principal table or principal-binding aggregate in Identity, and do not make Identity domain depend on Security domain. Reuse the existing `SubjectReference` contract across capability boundaries.
+- Do not backfill or destructively migrate legacy users until Security principal ownership, Core/Tenancy membership actor identifiers, cardinality, proof/rebind policy and downstream references have been reviewed together.
+- Resolve the mismatch between the legacy V1 `identity_users.password_hash` column and the current `UserEntity`/repository model with Security before changing or dropping the column.
+
 ## Persistence ownership and migration gate
 - Treat the existing V1 migration as legacy schema, not as proof that every table belongs to Identity. The `identity_users` table/repository is a legacy account model; never equate its ID with canonical `Person.SubjectId`.
 - Core/Tenancy owns tenant lifecycle and membership. Security owns credentials, principals, roles, permissions, authorization policies, service accounts and security audit. Identity owns canonical Person/Organization subjects and their profile data. Event/outbox ownership follows the producing capability and shared platform contracts.
