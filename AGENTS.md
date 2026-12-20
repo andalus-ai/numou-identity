@@ -123,3 +123,13 @@
 - Before changing membership contracts, obtain Core/Tenancy ownership decisions for what UserRef identifies and whether membership is account/principal-based or canonical-subject-based; obtain Security's verified actor-context contract.
 - Membership commands/events/audit must represent member and actor separately, and consistently record the actor for every state-changing operation.
 - See `docs/M16-CORE-TENANCY-MEMBERSHIP-ACTOR-AUDIT.md` for source evidence, open owner decisions, migration gates and verification limits.
+
+
+## M17 Membership subject and trusted actor contract
+- Keep tenant membership subject distinct from the actor who performs a membership operation.
+- Proposed target for owner review: human membership references a canonical Identity Person subject; service membership references an explicitly typed Security service principal. Do not treat Organization as a human member by default.
+- Security's current `CurrentPrincipalContextPort` exposes a verified Principal and tenant for request execution, but Principal has no explicit actor-kind contract and the request context is not a complete background/service execution identity.
+- Never use principal handle, Foundation `ActorId.system()/anonymous()`, raw command actor strings, message headers, or job payloads as proof of a trusted actor.
+- Core/Tenancy owns membership lifecycle and must persist the member subject and acting actor independently. Security owns principal kind and verified actor context; Identity owns canonical Person/Organization subjects.
+- Do not convert existing `UserRef` UUIDs to SubjectId or PrincipalId without an approved, evidence-backed migration.
+- See `docs/M17-MEMBERSHIP-SUBJECT-ACTOR-CONTRACT-DESIGN.md` for the proposed model, dependency direction, audit requirements, compatibility plan and owner decisions.
