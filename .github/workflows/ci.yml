@@ -24,6 +24,13 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Check out Numou Core build metadata
+        uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numu
+          ref: main
+          path: numou-core
+
       - name: Set up Java 21 and Maven cache
         uses: actions/setup-java@v4
         with:
@@ -59,6 +66,11 @@ jobs:
           ET.SubElement(server, qualified("password")).text = os.environ["GITHUB_TOKEN"]
           tree.write(settings_path, encoding="utf-8", xml_declaration=True)
           PY
+
+      - name: Install shared Numou Maven parent and BOM
+        run: |
+          mvn -B -ntp -f numou-core/core/parent/pom.xml install -N
+          mvn -B -ntp -f numou-core/core/bom/pom.xml install -N
 
       - name: Report toolchain
         run: |
