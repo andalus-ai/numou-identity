@@ -112,3 +112,14 @@
 - Do not add a subject reference directly to Security Principal until approved cardinality/lifecycle prove it is an intrinsic single-valued property; a separate binding aggregate and context projection are safer defaults.
 - Core/Tenancy must confirm its membership actor identifier before any legacy User/principal migration.
 - See `docs/M15-CANONICAL-SUBJECT-CONTRACT-DESIGN.md` for the proposed contract, dependency direction, open owner decisions and test gates.
+
+
+## M16 Core/Tenancy membership actor audit
+- Core/Tenancy currently uses Foundation `UserRef(UUID)` as the tenant membership subject. Its UUID payload is not proof of equivalence to Identity `SubjectId`, Security `PrincipalId`, legacy `UserId`, or OIDC issuer/subject.
+- Keep the membership subject distinct from the actor who performs membership lifecycle operations.
+- The inspected invite command carries an untyped actor string and stores it in `AuditMeta`; accept/remove commands carry actor strings that their current use cases do not consume. The inspected membership events identify the member but not the actor.
+- Foundation `ActorId` is a generic string wrapper and is not itself a verified Security principal context. Do not treat it as one without a typed, trusted boundary contract.
+- Do not map or backfill UserRef/UserId/ActorId to SubjectId/PrincipalId by UUID, email, phone, username, display name, or OIDC `sub`.
+- Before changing membership contracts, obtain Core/Tenancy ownership decisions for what UserRef identifies and whether membership is account/principal-based or canonical-subject-based; obtain Security's verified actor-context contract.
+- Membership commands/events/audit must represent member and actor separately, and consistently record the actor for every state-changing operation.
+- See `docs/M16-CORE-TENANCY-MEMBERSHIP-ACTOR-AUDIT.md` for source evidence, open owner decisions, migration gates and verification limits.
