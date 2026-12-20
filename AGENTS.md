@@ -100,3 +100,15 @@
 - Keep binding ownership in Security and the canonical Person/Organization subject contract in Identity. Define a versioned, typed, dependency-cycle-free contract before adding persistence or API behavior.
 - Do not infer identity or membership from matching UUIDs, JWT subject strings, email, username, or contact values. Core/Tenancy remains authoritative for tenant lifecycle and membership.
 - See `docs/M14-SECURITY-PRINCIPAL-SPI-AUDIT.md` for inspected contracts, findings, and implementation gates.
+
+
+## M15 Canonical subject contract design
+- Keep canonical Person/Organization subject identity in Identity and principal/binding lifecycle in Security; Core/Tenancy owns tenant membership.
+- Treat `PrincipalId`, `CredentialSubjectId`, `SubjectId`, legacy `UserId`, OIDC issuer/subject and membership actor IDs as distinct until an explicit audited mapping exists.
+- A principal-to-subject binding is not tenant membership, role assignment, representative authority, or an authorization decision.
+- Prefer a small Identity-owned, versioned contract artifact for the typed canonical subject reference if no existing artifact fits; do not expose Identity aggregates or introduce Security-domain ↔ Identity-domain dependency cycles.
+- Do not place Identity semantics in a generic Foundation catch-all. Verify Maven dependency and release topology before creating/publishing a contract artifact.
+- Security should own binding aggregate, lifecycle, persistence, audit and outbox. Do not add binding storage to Identity.
+- Do not add a subject reference directly to Security Principal until approved cardinality/lifecycle prove it is an intrinsic single-valued property; a separate binding aggregate and context projection are safer defaults.
+- Core/Tenancy must confirm its membership actor identifier before any legacy User/principal migration.
+- See `docs/M15-CANONICAL-SUBJECT-CONTRACT-DESIGN.md` for the proposed contract, dependency direction, open owner decisions and test gates.
