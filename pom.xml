@@ -29,6 +29,7 @@
         </dependency>
     </dependencies></dependencyManagement>
     <modules>
+        <module>numou-identity-contract</module>
         <module>numou-identity-domain</module>
         <module>numou-identity-application</module>
         <module>numou-identity-adapter</module>

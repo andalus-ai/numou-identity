@@ -133,3 +133,14 @@
 - Core/Tenancy owns membership lifecycle and must persist the member subject and acting actor independently. Security owns principal kind and verified actor context; Identity owns canonical Person/Organization subjects.
 - Do not convert existing `UserRef` UUIDs to SubjectId or PrincipalId without an approved, evidence-backed migration.
 - See `docs/M17-MEMBERSHIP-SUBJECT-ACTOR-CONTRACT-DESIGN.md` for the proposed model, dependency direction, audit requirements, compatibility plan and owner decisions.
+
+
+## Canonical subject contract artifact
+- `numou-identity-contract` is the small, framework-free cross-capability reference artifact; keep it limited to stable canonical subject references and wire compatibility.
+- `CanonicalSubjectReference` carries an opaque Identity-owned subject UUID and a stable lower-case type code (`person` or `organization`). Contract/schema versions belong in the enclosing API/event envelope.
+- Keep `SubjectReference` as the Identity domain value object and map explicitly at the boundary; do not expose aggregates, profiles, repositories, or application services through the contract artifact.
+- Do not add Foundation, Security, Tenancy, Quarkus, persistence, or business-capability runtime dependencies to the contract artifact.
+- Security may consume the published contract from its SPI only after the artifact is released; Security owns principal-to-subject binding storage and lifecycle.
+- A subject reference is not proof of authentication, membership, representative authority, role, or authorization. Never infer a mapping from UUID equality or contact/federation attributes.
+- Unknown subject type codes must fail closed. Adding subject kinds requires explicit compatibility review and a contract release.
+- See `docs/CANONICAL-SUBJECT-REFERENCE-CONTRACT.md`.
